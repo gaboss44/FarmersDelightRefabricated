@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT'
+    id 'net.fabricmc.fabric-loom'
 }
 
 version = "${minecraft_major_version}-${mod_version}+refabricated"

@@ -22,7 +22,7 @@ dependencies {
 
     // The standalone companion carries protocol; the integrated FD jar carries
     // this companion, which in turn carries protocol as a nested mod.
-    api project(path: ":protocol", configuration: "namedElements")
+    api project(":protocol")
     include project(":protocol")
 }
 

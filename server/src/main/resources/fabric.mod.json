@@ -51,7 +51,8 @@
   "depends": {
     "fabricloader": ">=0.19.5",
     "fabric-api": "*",
-    "minecraft": "${minecraft_required}"
+    "minecraft": "${minecraft_required}",
+    "farmersdelight_client_compat": "*"
   },
   "conflicts": {
     "rrv": "<8.0.0"

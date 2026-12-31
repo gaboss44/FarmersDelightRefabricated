@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "farmersdelight_client_compat",
+  "version": "${version}",
+  "name": "Farmer's Delight Client Compatibility",
+  "description": "Client companion that advertises Farmer's Delight compatibility capabilities.",
+  "environment": "*",
+  "entrypoints": {
+    "client": [
+      "vectorwing.farmersdelight.compat.client.FarmersDelightClientCompat"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "minecraft": "~26.4",
+    "farmersdelight_compat_protocol": "*"
+  },
+  "suggests": {
+    "farmersdelight": "*"
+  }
+}

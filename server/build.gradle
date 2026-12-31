@@ -100,7 +100,6 @@ dependencies {
 
     // The integrated FD artifact carries the client companion as a nested mod.
     implementation project(path: ":client", configuration: "namedElements")
-    implementation project(path: ":protocol", configuration: "namedElements")
     include project(":client")
 
     //config stuff. optional

@@ -99,7 +99,7 @@ dependencies {
     implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 
     // The integrated FD artifact carries the client companion as a nested mod.
-    implementation project(path: ":client", configuration: "namedElements")
+    implementation project(":client")
     include project(":client")
 
     //config stuff. optional

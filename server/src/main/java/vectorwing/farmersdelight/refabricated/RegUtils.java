@@ -26,11 +26,20 @@ import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import vectorwing.farmersdelight.FarmersDelight;
+import net.fabricmc.loader.api.FabricLoader;
+import vectorwing.farmersdelight.compat.polymer.PolymerContentRegistry;
+import eu.pb4.polymer.core.api.utils.PolymerSyncedObject;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public class RegUtils {
+    private static boolean polymerAvailable() {
+        FabricLoader loader = FabricLoader.getInstance();
+        return loader.isModLoaded("polymer-core") && loader.isModLoaded("polymer-blocks")
+                && loader.isModLoaded("polymer-resource-pack") && loader.isModLoaded("factorytools");
+    }
+
 
     public static <R, T extends R> Supplier<T> register(String name, Supplier<T> supplier, Registry<R> reg) {
         T object = supplier.get();
@@ -41,6 +50,7 @@ public class RegUtils {
     public static <B extends EntityType<?>> Supplier<B> regEntity(ResourceKey<EntityType<?>> key, Supplier<B> supplier) {
 	    B object = supplier.get();
 	    Registry.register(BuiltInRegistries.ENTITY_TYPE, key.identifier(), object);
+        if (polymerAvailable()) PolymerContentRegistry.registerEntity(object, key.identifier().getPath());
 	    return () -> object;
     }
 
@@ -63,11 +73,15 @@ public class RegUtils {
     }
 
     public static <B extends ParticleType<?>> Supplier<B> regParticle(String name, Supplier<B> supplier) {
-        return register(name, supplier, BuiltInRegistries.PARTICLE_TYPE);
+        Supplier<B> result = register(name, supplier, BuiltInRegistries.PARTICLE_TYPE);
+        if (polymerAvailable()) PolymerContentRegistry.registerParticle(result.get(), name);
+        return result;
     }
 
     public static <B extends SoundEvent> Supplier<B> regSound(String name, Supplier<B> supplier) {
-        return register(name, supplier, BuiltInRegistries.SOUND_EVENT);
+        Supplier<B> result = register(name, supplier, BuiltInRegistries.SOUND_EVENT);
+        if (polymerAvailable()) PolymerContentRegistry.registerSound(result.get(), name);
+        return result;
     }
 
 	public static <B extends Feature> Supplier<MapCodec<B>> regFeature(String name, MapCodec<B> value) {
@@ -77,31 +91,43 @@ public class RegUtils {
 	}
 
     public static <B extends BlockEntityType<?>> Supplier<B> regBlockEntity(String name, Supplier<B> supplier) {
-        return register(name, supplier, BuiltInRegistries.BLOCK_ENTITY_TYPE);
+        Supplier<B> result = register(name, supplier, BuiltInRegistries.BLOCK_ENTITY_TYPE);
+        if (polymerAvailable()) PolymerContentRegistry.registerBlockEntity(result.get(), name);
+        return result;
     }
 
     public static <B extends CreativeModeTab> Supplier<B> regTab(String name, Supplier<B> supplier) {
-        return register(name, supplier, BuiltInRegistries.CREATIVE_MODE_TAB);
+        Supplier<B> result = register(name, supplier, BuiltInRegistries.CREATIVE_MODE_TAB);
+        if (polymerAvailable()) PolymerContentRegistry.registerCreativeTab(result.get(), FarmersDelight.id(name));
+        return result;
     }
 
     public static <B extends DataComponentType<?>> Supplier<B> regComponent(String name, Supplier<B> supplier) {
-        return register(name, supplier, BuiltInRegistries.DATA_COMPONENT_TYPE);
+        Supplier<B> result = register(name, supplier, BuiltInRegistries.DATA_COMPONENT_TYPE);
+        if (polymerAvailable()) PolymerContentRegistry.registerComponent(result.get());
+        return result;
     }
 
     public static <A> Supplier<DataComponentType<A>> regComponent(String name, Consumer<DataComponentType.Builder<A>> stuff) {
         DataComponentType.Builder<A> builder = DataComponentType.builder();
         stuff.accept(builder);
-        return register(name, builder::build, BuiltInRegistries.DATA_COMPONENT_TYPE);
+        Supplier<DataComponentType<A>> result = register(name, builder::build, BuiltInRegistries.DATA_COMPONENT_TYPE);
+        if (polymerAvailable()) PolymerContentRegistry.registerComponent(result.get());
+        return result;
     }
 
     public static <A> Supplier<DataComponentType<A>> regEnchComponent(String name, Consumer<DataComponentType.Builder<A>> stuff) {
         DataComponentType.Builder<A> builder = DataComponentType.builder();
         stuff.accept(builder);
-        return register(name, builder::build, BuiltInRegistries.ENCHANTMENT_EFFECT_COMPONENT_TYPE);
+        Supplier<DataComponentType<A>> result = register(name, builder::build, BuiltInRegistries.ENCHANTMENT_EFFECT_COMPONENT_TYPE);
+        if (polymerAvailable()) PolymerContentRegistry.registerEnchantmentComponent(result.get());
+        return result;
     }
 
     public static <B extends MobEffect> Supplier<B> regEffect(String name, Supplier<B> supplier) {
-        return register(name, supplier, BuiltInRegistries.MOB_EFFECT);
+        Supplier<B> result = register(name, supplier, BuiltInRegistries.MOB_EFFECT);
+        if (polymerAvailable()) PolymerContentRegistry.registerEffect(result.get());
+        return result;
     }
 
     public static <B extends LootItemFunction> Supplier<MapCodec<B>> regLootFunc(Identifier name, MapCodec<B> value) {
@@ -113,12 +139,14 @@ public class RegUtils {
     public static <B extends Item> Supplier<B> regItem(ResourceKey<Item> key, Supplier<B> supplier) {
 	    B object = supplier.get();
 	    Registry.register(BuiltInRegistries.ITEM, key.identifier(), object);
+        if (polymerAvailable()) PolymerContentRegistry.registerItem(object);
 	    return () -> object;
     }
 
     public static <B extends Block> Supplier<B> regBlock(ResourceKey<Block> key, Supplier<B> supplier) {
 	    B object = supplier.get();
 	    Registry.register(BuiltInRegistries.BLOCK, key.identifier(), object);
+        if (polymerAvailable()) PolymerContentRegistry.registerBlock(object, key.identifier());
 	    return () -> object;
     }
 
@@ -131,14 +159,22 @@ public class RegUtils {
     }
 
     public static <B extends RecipeBookCategory> Supplier<B> regRecipeBookCategory(String name, Supplier<B> supplier) {
-        return register(name, supplier, BuiltInRegistries.RECIPE_BOOK_CATEGORY);
+        Supplier<B> result = register(name, supplier, BuiltInRegistries.RECIPE_BOOK_CATEGORY);
+        if (polymerAvailable()) PolymerSyncedObject.setSyncedObject(BuiltInRegistries.RECIPE_BOOK_CATEGORY, result.get(),
+                (original, context) -> net.minecraft.world.item.crafting.RecipeBookCategories.CAMPFIRE);
+        return result;
     }
 
     public static <B extends ConsumeEffect.Type<?>> Supplier<B> regConsumeEffectType(String name, Supplier<B> supplier) {
-        return register(name, supplier, BuiltInRegistries.CONSUME_EFFECT_TYPE);
+        Supplier<B> result = register(name, supplier, BuiltInRegistries.CONSUME_EFFECT_TYPE);
+        if (polymerAvailable()) PolymerContentRegistry.registerConsumeEffect(result.get());
+        return result;
     }
 
     public static <B extends RecipeDisplay.Type<?>> Supplier<B> regRecipeDisplay(String name, Supplier<B> supplier) {
-        return register(name, supplier, BuiltInRegistries.RECIPE_DISPLAY);
+        Supplier<B> result = register(name, supplier, BuiltInRegistries.RECIPE_DISPLAY);
+        if (polymerAvailable()) PolymerSyncedObject.setSyncedObject(BuiltInRegistries.RECIPE_DISPLAY, result.get(),
+                (original, context) -> null);
+        return result;
     }
 }

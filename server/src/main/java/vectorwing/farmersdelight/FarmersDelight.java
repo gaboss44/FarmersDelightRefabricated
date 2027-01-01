@@ -28,6 +28,7 @@ import vectorwing.farmersdelight.refabricated.CanItemPerformAbility;
 import vectorwing.farmersdelight.refabricated.CompostableHelper;
 import vectorwing.farmersdelight.refabricated.LootModificationEvents;
 import vectorwing.farmersdelight.compat.polymer.ClientVisualProfileProvider;
+import vectorwing.farmersdelight.compat.polymer.PolymerContentRegistry;
 
 public class FarmersDelight implements ModInitializer
 {
@@ -38,8 +39,17 @@ public class FarmersDelight implements ModInitializer
 		return Identifier.fromNamespaceAndPath(MODID, name);
 	}
 
+    private static boolean hasPolymerSupport() {
+        FabricLoader loader = FabricLoader.getInstance();
+        return loader.isModLoaded("polymer-core")
+                && loader.isModLoaded("polymer-blocks")
+                && loader.isModLoaded("polymer-resource-pack")
+                && loader.isModLoaded("factorytools");
+    }
+
 	@Override
 	public void onInitialize() {
+        if (hasPolymerSupport()) PolymerContentRegistry.initializeResources();
 		Configuration.touch();
 
 		ModSounds.touch();
@@ -85,10 +95,7 @@ public class FarmersDelight implements ModInitializer
 		CompostableHelper.apply();
 
 		// Polymer is optional for the client distribution but enables vanilla-player compatibility on servers.
-		if (FabricLoader.getInstance().isModLoaded("polymer-core")
-				&& FabricLoader.getInstance().isModLoaded("polymer-resource-pack")) {
-			ClientVisualProfileProvider.register();
-		}
+        if (hasPolymerSupport()) ClientVisualProfileProvider.register();
 
 		ServerPlayerEvents.JOIN.register(serverPlayer ->
 				ServerPlayNetworking.send(serverPlayer, new SendNaturalRegenerationValuePayload(serverPlayer.level().getGameRules().get(GameRules.NATURAL_HEALTH_REGENERATION))));

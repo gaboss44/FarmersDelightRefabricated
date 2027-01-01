@@ -14,6 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.server.network.ConfigurationTask;
 import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
 import org.slf4j.Logger;
@@ -113,7 +114,7 @@ public final class ClientVisualProfileProvider {
             LOGGER.debug("Ignoring a capability report without an active CONFIGURATION task.");
             return;
         }
-        task.resolve(payload);
+        task.acceptReport(payload);
     }
 
     private static ServerFingerprint serverFingerprint() {
@@ -243,6 +244,10 @@ public final class ClientVisualProfileProvider {
         return getVisualProfile(context) == VisualProfile.NATIVE;
     }
 
+    public static boolean hasNativeBlockCompatibility(BlockState state, PacketContext context) {
+        return hasNativeBlockCompatibility(context);
+    }
+
     public static boolean hasNativeBlockEntityCompatibility(ServerPlayer player) {
         return hasNativeBlockCompatibility(player);
     }
@@ -320,7 +325,7 @@ public final class ClientVisualProfileProvider {
             return TASK_TYPE;
         }
 
-        private void resolve(ClientCapabilitiesPayload report) {
+        private void acceptReport(ClientCapabilitiesPayload report) {
             server.execute(() -> finish(report));
         }
 

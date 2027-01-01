@@ -1,0 +1,82 @@
+package vectorwing.farmersdelight.compat.polymer.block;
+
+import eu.pb4.factorytools.api.block.FactoryBlock;
+import eu.pb4.factorytools.api.block.model.generic.BlockStateModel;
+import eu.pb4.factorytools.api.virtualentity.BlockModel;
+import vectorwing.farmersdelight.compat.polymer.ClientVisualProfileProvider;
+import eu.pb4.polymer.blocks.api.BlockModelType;
+import eu.pb4.polymer.blocks.api.PolymerTexturedBlock;
+import eu.pb4.polymer.virtualentity.api.ElementHolder;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Util;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.EnumMap;
+import java.util.function.BiFunction;
+
+public record PolymerFenceGateBlock(EnumMap<Direction, BlockState> closed, EnumMap<Direction, BlockState> open,
+                                    boolean tick, BiFunction<BlockState, BlockPos, BlockModel> modelFunction)
+        implements FactoryBlock, PolymerTexturedBlock, PolymerSafeBreakParticles {
+    public static final PolymerFenceGateBlock INSTANCE = new PolymerFenceGateBlock(
+            Util.make(new EnumMap<>(Direction.class), map -> {
+                for (var dir : Direction.Plane.HORIZONTAL) {
+                    map.put(dir, PolymerModelStatePool.requestEmpty(
+                            BlockModelType.getGate(dir.getClockWise().getAxis(), false, false)));
+                }
+            }),
+            Util.make(new EnumMap<>(Direction.class), map -> {
+                for (var dir : Direction.Plane.HORIZONTAL) {
+                    map.put(dir, PolymerModelStatePool.requestEmpty(
+                            BlockModelType.getGate(dir.getClockWise().getAxis(), false, true)));
+                }
+            }), false, BlockStateModel::longRange);
+
+    @Override
+    public BlockState getPolymerBlockState(BlockState state, PacketContext context) {
+        if (ClientVisualProfileProvider.hasNativeBlockCompatibility(state, context)) {
+            return state;
+        }
+        if (ClientVisualProfileProvider.usesPolymerPack(context)) {
+            BlockState modelState = ClientBlockModelCarrierRegistry.get(state);
+            if (modelState != null) {
+                return modelState;
+            }
+        }
+        return Blocks.OAK_FENCE_GATE.defaultBlockState().withPropertiesOf(state);
+    }
+
+    @Override
+    public @Nullable ElementHolder createElementHolder(ServerLevel world, BlockPos pos, BlockState initialBlockState) {
+        return this.modelFunction.apply(initialBlockState, pos);
+    }
+
+    @Override
+    public boolean tickElementHolder(ServerLevel world, BlockPos pos, BlockState initialBlockState) {
+        return this.tick;
+    }
+
+    public PolymerFenceGateBlock withModel(BiFunction<BlockState, BlockPos, BlockModel> modelFunction) {
+        return new PolymerFenceGateBlock(this.closed, this.open, this.tick, modelFunction);
+    }
+
+    public PolymerFenceGateBlock withTick(boolean tick) {
+        return new PolymerFenceGateBlock(this.closed, this.open, tick, this.modelFunction);
+    }
+
+    @Override
+    public boolean isIgnoringBlockInteractionPlaySoundExceptedEntity(BlockState state, ServerPlayer player,
+                                                                      InteractionHand hand, ItemStack stack,
+                                                                      ServerLevel world, BlockHitResult hit) {
+        return !(getPolymerBlockState(state, player.connection.getPacketContext()).getBlock() instanceof FenceGateBlock);
+    }
+}

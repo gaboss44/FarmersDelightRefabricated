@@ -1,0 +1,76 @@
+package vectorwing.farmersdelight.compat.polymer.block;
+
+import eu.pb4.factorytools.api.block.FactoryBlock;
+import eu.pb4.factorytools.api.block.model.generic.BlockStateModel;
+import eu.pb4.factorytools.api.virtualentity.BlockModel;
+import vectorwing.farmersdelight.compat.polymer.ClientVisualProfileProvider;
+import eu.pb4.polymer.blocks.api.PolymerTexturedBlock;
+import eu.pb4.polymer.virtualentity.api.ElementHolder;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.function.BiFunction;
+
+public record StateCopyFactoryBlock(Block clientBlock,
+                                    BiFunction<BlockState, BlockPos, BlockModel> modelFunction)
+        implements FactoryBlock, PolymerTexturedBlock, PolymerSafeBreakParticles {
+    public static final StateCopyFactoryBlock SIGN = new StateCopyFactoryBlock(Blocks.OAK_SIGN, BlockStateModel::longRange);
+    public static final StateCopyFactoryBlock WALL_SIGN = new StateCopyFactoryBlock(Blocks.OAK_WALL_SIGN, BlockStateModel::longRange);
+    public static final StateCopyFactoryBlock HANGING_SIGN = new StateCopyFactoryBlock(Blocks.OAK_HANGING_SIGN, BlockStateModel::longRange);
+    public static final StateCopyFactoryBlock HANGING_WALL_SIGN = new StateCopyFactoryBlock(Blocks.OAK_WALL_HANGING_SIGN, BlockStateModel::longRange);
+    public static final StateCopyFactoryBlock SIGN_DARK = new StateCopyFactoryBlock(Blocks.DARK_OAK_SIGN, BlockStateModel::longRange);
+    public static final StateCopyFactoryBlock WALL_SIGN_DARK = new StateCopyFactoryBlock(Blocks.DARK_OAK_WALL_SIGN, BlockStateModel::longRange);
+    public static final StateCopyFactoryBlock HANGING_SIGN_DARK = new StateCopyFactoryBlock(Blocks.DARK_OAK_HANGING_SIGN, BlockStateModel::longRange);
+    public static final StateCopyFactoryBlock HANGING_WALL_SIGN_DARK = new StateCopyFactoryBlock(Blocks.DARK_OAK_WALL_HANGING_SIGN, BlockStateModel::longRange);
+
+    @Override
+    public BlockState getPolymerBlockState(BlockState state, PacketContext context) {
+        if (ClientVisualProfileProvider.hasNativeBlockCompatibility(state, context)) {
+            return state;
+        }
+        if (ClientVisualProfileProvider.usesPolymerPack(context)) {
+            BlockState modelState = ClientBlockModelCarrierRegistry.get(state);
+            if (modelState != null) {
+                return modelState;
+            }
+        }
+        return clientBlock.defaultBlockState().withPropertiesOf(state);
+    }
+
+    private boolean usesModelCarrier(BlockState state, ServerPlayer player) {
+        return ClientVisualProfileProvider.getVisualProfile(player) == vectorwing.farmersdelight.compat.protocol.VisualProfile.POLYMER_PACK
+                && ClientBlockModelCarrierRegistry.get(state) != null;
+    }
+
+    @Override
+    public boolean handleMiningOnServer(ItemStack tool, BlockState state, BlockPos pos, ServerPlayer player) {
+        return usesModelCarrier(state, player)
+                && PolymerSafeBreakParticles.requiresServerMining(state, player);
+    }
+
+    @Override
+    public boolean showCustomMiningStageMarker(BlockState state, BlockPos pos, ServerPlayer player) {
+        return usesModelCarrier(state, player)
+                && PolymerSafeBreakParticles.requiresServerMining(state, player);
+    }
+
+    @Override
+    public BlockState getPolymerBreakEventBlockState(BlockState state, PacketContext context) {
+        // In the pack profile the carrier's particle model is the original FD
+        // model, so mining particles keep the same texture as the visible sign.
+        // Without a pack, use the oak / dark-oak sign analogue.
+        return getPolymerBlockState(state, context);
+    }
+
+    @Override
+    public @Nullable ElementHolder createElementHolder(ServerLevel world, BlockPos pos, BlockState initialBlockState) {
+        return this.modelFunction.apply(initialBlockState, pos);
+    }
+}

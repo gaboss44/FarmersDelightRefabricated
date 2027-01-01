@@ -3,7 +3,6 @@ package vectorwing.farmersdelight.common.block.entity;
 import eu.pb4.factorytools.api.block.BlockEntityExtraListener;
 import eu.pb4.polymer.virtualentity.api.attachment.BlockAwareAttachment;
 import net.minecraft.world.level.chunk.LevelChunk;
-import org.jspecify.annotations.Nullable;
 import vectorwing.farmersdelight.compat.polymer.model.CuttingBoardModel;
 
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;

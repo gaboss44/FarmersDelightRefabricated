@@ -135,7 +135,8 @@ public final class ClientVisualProfileProvider {
                         RegistryLayoutFingerprint.dataComponents(),
                         RegistryLayoutFingerprint.blockEntityTypes(),
                         RegistryLayoutFingerprint.entityTypes(),
-                        RegistryLayoutFingerprint.particles()
+                        RegistryLayoutFingerprint.particles(),
+                        RegistryLayoutFingerprint.auxiliary()
                 );
             }
             return serverFingerprint;
@@ -153,7 +154,8 @@ public final class ClientVisualProfileProvider {
                 && server.components().equals(report.dataComponentRegistryFingerprint())
                 && server.blockEntities().equals(report.blockEntityTypeRegistryFingerprint())
                 && server.entities().equals(report.entityTypeRegistryFingerprint())
-                && server.particles().equals(report.particleRegistryFingerprint());
+                && server.particles().equals(report.particleRegistryFingerprint())
+                && server.auxiliary().equals(report.auxiliaryRegistryFingerprint());
 
         VisualProfile profile = nativeCompatible
                 ? VisualProfile.NATIVE
@@ -178,6 +180,7 @@ public final class ClientVisualProfileProvider {
             tag.putString("block_entities", report.blockEntityTypeRegistryFingerprint());
             tag.putString("entities", report.entityTypeRegistryFingerprint());
             tag.putString("particles", report.particleRegistryFingerprint());
+            tag.putString("auxiliary", report.auxiliaryRegistryFingerprint());
         }
         return tag;
     }
@@ -204,7 +207,8 @@ public final class ClientVisualProfileProvider {
                     tag.getStringOr("components", ""),
                     tag.getStringOr("block_entities", ""),
                     tag.getStringOr("entities", ""),
-                    tag.getStringOr("particles", "")
+                    tag.getStringOr("particles", ""),
+                    tag.getStringOr("auxiliary", "")
             );
         }
         return new VisualProfileSession(report, profile, tag.getBooleanOr("pack_loaded", false));
@@ -287,7 +291,8 @@ public final class ClientVisualProfileProvider {
             String components,
             String blockEntities,
             String entities,
-            String particles
+            String particles,
+            String auxiliary
     ) {
     }
 

@@ -24,6 +24,7 @@ public final class ClientCapabilitiesInitializer {
             return;
         }
 
+        ClientRegistryLayoutOrdering.reorderClientRegistries();
         ProtocolPayloadTypes.register();
         if (clientReceiverRegistered) {
             return;
@@ -61,7 +62,8 @@ public final class ClientCapabilitiesInitializer {
                     RegistryLayoutFingerprint.dataComponents(),
                     RegistryLayoutFingerprint.blockEntityTypes(),
                     RegistryLayoutFingerprint.entityTypes(),
-                    RegistryLayoutFingerprint.particles()
+                    RegistryLayoutFingerprint.particles(),
+                    RegistryLayoutFingerprint.auxiliary()
             );
         } catch (Throwable exception) {
             // A broken/partial fingerprint is a safe mismatch. Do not leave the
@@ -69,7 +71,7 @@ public final class ClientCapabilitiesInitializer {
             LOGGER.warn("Could not calculate Farmer's Delight registry fingerprints; the server will use a vanilla representation.", exception);
             cachedCapabilities = new ClientCapabilitiesPayload(
                     ClientCapabilitiesPayload.PROTOCOL_VERSION,
-                    fdVersion, "", "", "", "", "", ""
+                    fdVersion, "", "", "", "", "", "", ""
             );
         }
         return cachedCapabilities;

@@ -56,6 +56,7 @@ repositories {
     maven { url "https://maven.ryanliptak.com/" } // AppleSkin
     maven { url = "https://maven.parchmentmc.org" } // Parchment
     maven { url = "https://maven.fabricmc.net/" } // FAPI, Loader
+    maven { url = "https://maven.nucleoid.xyz" } // Polymer and FactoryTools
     maven { url = "https://maven.architectury.dev/" } // REI and deps
     maven { url = "https://maven.shedaniel.me/" } // REI and deps
     maven { url = "https://maven.terraformersmc.com/" } // Mod Menu, EMI
@@ -97,6 +98,17 @@ dependencies {
     implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
 
     implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+    // Polymer 0.19.1 is the 26.4.1-compatible API line used by the adaptive
+    // client-profile implementation. These remain external runtime dependencies:
+    // the integrated FD jar does not shade or duplicate Polymer itself.
+    implementation "eu.pb4:polymer-core:0.19.1+26.4.1"
+    implementation "eu.pb4:polymer-blocks:0.19.1+26.4.1"
+    implementation "eu.pb4:polymer-resource-pack:0.19.1+26.4.1"
+    implementation "eu.pb4:polymer-resource-pack-extras:0.19.1+26.4.1"
+    implementation "eu.pb4:polymer-autohost:0.19.1+26.4.1"
+    implementation "eu.pb4:polymer-virtual-entity:0.19.1+26.4.1"
+    implementation "eu.pb4:factorytools:0.13.0+26.4"
 
     // Shared configuration-phase capability protocol; the server remains an independent FD replacement.
     implementation project(":protocol")

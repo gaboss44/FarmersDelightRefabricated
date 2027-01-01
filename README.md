@@ -52,12 +52,16 @@ fdrf_version=26.1-x.x.x+refabricated
 
 ## Development layout (client compatibility fork)
 
-This fork is organized as a multi-project Gradle build:
+This fork is organized as three independent distributables:
 
-- `:protocol`: shared configuration-phase capability payloads and protocol contracts.
-- `:client`: optional client companion; it nests `:protocol` and exposes only a client entrypoint.
-- `:server`: the integrated Farmer's Delight mod, with Polymer integration and a nested `:client` companion.
+- `:protocol`: shared configuration-phase capability payloads, codecs, protocol versioning and common contracts.
+- `:client`: optional client companion for the **unmodified original Farmer's Delight**. It depends on `:protocol` and the original `farmersdelight` mod, and nests only `:protocol`.
+- `:server`: the **integrated Farmer's Delight replacement**, based on the original FD source with Polymer, profile resolution and server compatibility logic. It depends on and nests `:protocol`, but does not depend on the original FD artifact or the companion module.
 
-The integrated `:server` artifact is intended to replace the original Farmer's Delight jar on both dedicated servers and clients. The standalone `:client` artifact is intended to accompany the unmodified Farmer's Delight client mod.
+Installations:
 
-The client companion uses `environment: "*"` only so the integrated server artifact can declare it as a required nested dependency on dedicated servers. Its actual initializer is registered under the `client` entrypoint and therefore runs only on a physical client. It deliberately uses a soft metadata suggestion for `farmersdelight` to avoid a dependency cycle when nested inside the integrated `farmersdelight` artifact.
+- Original FD client: original Farmer's Delight + the standalone `:client` companion. The companion requires FD and runs only in the physical client.
+- Integrated client: the `:server` artifact replaces original FD. Its own existing FD client entrypoint will provide the client-side capability implementation; do not install the companion.
+- Dedicated server: the `:server` artifact. It includes `:protocol` and has no dependency on the client companion.
+
+Both `:client` and `:server` embed the same `:protocol` mod identity in their distributable jars. Fabric Loader discovers the nested protocol mod through either distribution. The client companion uses `environment: "client"`, so a dedicated server does not need or load it.

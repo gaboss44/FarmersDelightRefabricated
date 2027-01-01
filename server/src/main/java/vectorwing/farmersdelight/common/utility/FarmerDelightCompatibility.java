@@ -23,7 +23,7 @@ public final class FarmerDelightCompatibility {
         }
 
         if (player.connection instanceof VisualProfileConnection connection) {
-            VisualProfileSession session = connection.farmersdelight$getVisualProfileSession();
+            VisualProfileSession session = connection.farmersDelight$getVisualProfileSession();
             return session != null && session.profile() != VisualProfile.NATIVE;
         }
         return true;

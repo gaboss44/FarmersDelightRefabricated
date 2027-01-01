@@ -54,6 +54,8 @@ public final class PolymerContentRegistry {
         return FabricLoader.getInstance().isModLoaded("polymer-core")
                 && FabricLoader.getInstance().isModLoaded("polymer-blocks")
                 && FabricLoader.getInstance().isModLoaded("polymer-resource-pack")
+                && FabricLoader.getInstance().isModLoaded("polymer-resource-pack-extras")
+                && FabricLoader.getInstance().isModLoaded("polymer-virtual-entity")
                 && FabricLoader.getInstance().isModLoaded("factorytools");
     }
 

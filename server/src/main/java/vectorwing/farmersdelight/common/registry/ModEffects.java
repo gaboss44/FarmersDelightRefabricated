@@ -21,6 +21,15 @@ public class ModEffects
 	}
 
 	public static void touch() {
-
+        FabricLoader loader = FabricLoader.getInstance();
+        if (loader.isModLoaded("polymer-core")
+                && loader.isModLoaded("polymer-blocks")
+                && loader.isModLoaded("polymer-resource-pack")
+                && loader.isModLoaded("polymer-resource-pack-extras")
+                && loader.isModLoaded("polymer-virtual-entity")
+                && loader.isModLoaded("factorytools")) {
+            PolymerContentRegistry.registerEffect(NOURISHMENT.value(), MobEffects.SATURATION.value());
+            PolymerContentRegistry.registerEffect(COMFORT.value(), MobEffects.REGENERATION.value());
+        }
 	}
 }

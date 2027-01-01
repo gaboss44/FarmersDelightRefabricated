@@ -1,5 +1,11 @@
 package vectorwing.farmersdelight.common.block.entity;
 
+import eu.pb4.factorytools.api.block.BlockEntityExtraListener;
+import eu.pb4.polymer.virtualentity.api.attachment.BlockAwareAttachment;
+import net.minecraft.world.level.chunk.LevelChunk;
+import org.jspecify.annotations.Nullable;
+import vectorwing.farmersdelight.compat.polymer.model.CuttingBoardModel;
+
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
@@ -48,11 +54,13 @@ import vectorwing.farmersdelight.refabricated.inventory.ItemStackHandler;
 import java.util.List;
 import java.util.Optional;
 
-public class CuttingBoardBlockEntity extends SyncedBlockEntity
+public class CuttingBoardBlockEntity extends SyncedBlockEntity implements BlockEntityExtraListener
 {
 	private final ItemStackHandler inventory;
 	private final RecipeManager.CachedCheck<CuttingBoardRecipeInput, CuttingBoardRecipe> quickCheck;
 	private boolean isItemCarvingBoard;
+	@Nullable
+	private CuttingBoardModel polymerModel;
 
 	public CuttingBoardBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlockEntityTypes.CUTTING_BOARD.get(), pos, state);
@@ -193,6 +201,9 @@ public class CuttingBoardBlockEntity extends SyncedBlockEntity
 		if (toolStack.has(DataComponents.TOOL) || toolStack.getItem() instanceof TridentItem || toolStack.getItem() instanceof ShearsItem) {
 			if (addItem(toolStack) == ItemStack.EMPTY) {
 				isItemCarvingBoard = true;
+				if (polymerModel != null) {
+					polymerModel.setItem(inventory.getStackInSlot(0), true);
+				}
 				return true;
 			}
 		}
@@ -217,6 +228,23 @@ public class CuttingBoardBlockEntity extends SyncedBlockEntity
 
 	public boolean isItemCarvingBoard() {
 		return isItemCarvingBoard;
+	}
+
+	@Override
+	protected void inventoryChanged() {
+		super.inventoryChanged();
+		if (polymerModel != null) {
+			polymerModel.setItem(inventory.getStackInSlot(0), isItemCarvingBoard);
+		}
+	}
+
+	@Override
+	public void onListenerUpdate(LevelChunk chunk) {
+		var attachment = BlockAwareAttachment.get(chunk, this.worldPosition);
+		if (attachment != null && attachment.holder() instanceof CuttingBoardModel model) {
+			this.polymerModel = model;
+			model.setItem(inventory.getStackInSlot(0), isItemCarvingBoard);
+		}
 	}
 
 	@Override

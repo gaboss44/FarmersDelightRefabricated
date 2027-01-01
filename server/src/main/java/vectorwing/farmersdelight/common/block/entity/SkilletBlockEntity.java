@@ -1,5 +1,11 @@
 package vectorwing.farmersdelight.common.block.entity;
 
+import eu.pb4.factorytools.api.block.BlockEntityExtraListener;
+import eu.pb4.polymer.virtualentity.api.attachment.BlockAwareAttachment;
+import net.minecraft.world.level.chunk.LevelChunk;
+import org.jspecify.annotations.Nullable;
+import vectorwing.farmersdelight.compat.polymer.model.SkilletModel;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.*;
@@ -31,9 +37,11 @@ import vectorwing.farmersdelight.refabricated.inventory.ItemStackHandler;
 import java.util.Objects;
 import java.util.Optional;
 
-public class SkilletBlockEntity extends SyncedBlockEntity implements HeatableBlockEntity
+public class SkilletBlockEntity extends SyncedBlockEntity implements HeatableBlockEntity, BlockEntityExtraListener
 {
 	private final ItemStackHandler inventory = createHandler();
+	@Nullable
+	private SkilletModel polymerModel;
 	private int cookingTime;
 	private int cookingTimeTotal;
 
@@ -49,6 +57,7 @@ public class SkilletBlockEntity extends SyncedBlockEntity implements HeatableBlo
     }
 
 	public static void cookingTick(ServerLevel level, BlockPos pos, BlockState state, SkilletBlockEntity skillet) {
+		animationTick(level, pos, state, skillet);
 		boolean isHeated = skillet.isHeated(level, pos);
 
         if (state.getValue(SkilletBlock.WATERLOGGED)) {
@@ -77,7 +86,7 @@ public class SkilletBlockEntity extends SyncedBlockEntity implements HeatableBlo
 				double y = (double) pos.getY() + 0.1D;
 				double z = (double) pos.getZ() + 0.5D + (random.nextDouble() * 0.4D - 0.2D);
 				double motionY = random.nextBoolean() ? 0.015D : 0.005D;
-				level.addParticle(ModParticleTypes.STEAM.get(), x, y, z, 0.0D, motionY, 0.0D);
+				FarmersDelightParticleUtils.send(level, ModParticleTypes.STEAM.get(), x, y, z, 0.0D, motionY, 0.0D);
 			}
 			if (skillet.fireAspectLevel > 0 && random.nextFloat() < skillet.fireAspectLevel * 0.05F) {
 				double x = (double) pos.getX() + 0.5D + (random.nextDouble() * 0.4D - 0.2D);
@@ -86,7 +95,7 @@ public class SkilletBlockEntity extends SyncedBlockEntity implements HeatableBlo
 				double motionX = level.getRandom().nextFloat() - 0.5F;
 				double motionY = level.getRandom().nextFloat() * 0.5F + 0.2f;
 				double motionZ = level.getRandom().nextFloat() - 0.5F;
-				level.addParticle(ParticleTypes.ENCHANTED_HIT, x, y, z, motionX, motionY, motionZ);
+				FarmersDelightParticleUtils.send(level, ParticleTypes.ENCHANTED_HIT, x, y, z, motionX, motionY, motionZ);
 			}
 		}
 
@@ -214,6 +223,23 @@ public class SkilletBlockEntity extends SyncedBlockEntity implements HeatableBlo
             }
         };
     }
+
+	@Override
+	protected void inventoryChanged() {
+		super.inventoryChanged();
+		if (polymerModel != null) {
+			polymerModel.setItem(inventory.getStackInSlot(0));
+		}
+	}
+
+	@Override
+	public void onListenerUpdate(LevelChunk chunk) {
+		var attachment = BlockAwareAttachment.get(chunk, this.worldPosition);
+		if (attachment != null && attachment.holder() instanceof SkilletModel model) {
+			this.polymerModel = model;
+			model.setItem(inventory.getStackInSlot(0));
+		}
+	}
 
 	@Override
 	public void setRemoved() {

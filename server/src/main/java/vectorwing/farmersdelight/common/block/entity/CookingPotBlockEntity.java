@@ -223,6 +223,7 @@ public class CookingPotBlockEntity extends SyncedBlockEntity implements Extended
 	}
 
 	public static void cookingTick(ServerLevel level, BlockPos pos, BlockState state, CookingPotBlockEntity cookingPot) {
+		animationTick(level, pos, state, cookingPot);
 		boolean isHeated = cookingPot.isHeated(level, pos);
 		boolean didInventoryChange = false;
 
@@ -261,14 +262,14 @@ public class CookingPotBlockEntity extends SyncedBlockEntity implements Extended
 				double x = (double) pos.getX() + 0.5D + (random.nextDouble() * 0.6D - 0.3D);
 				double y = (double) pos.getY() + 0.7D;
 				double z = (double) pos.getZ() + 0.5D + (random.nextDouble() * 0.6D - 0.3D);
-				level.addParticle(ParticleTypes.BUBBLE_POP, x, y, z, 0.0D, 0.0D, 0.0D);
+				FarmersDelightParticleUtils.send(level, ParticleTypes.BUBBLE_POP, x, y, z, 0.0D, 0.0D, 0.0D);
 			}
 			if (random.nextFloat() < 0.05F) {
 				double x = (double) pos.getX() + 0.5D + (random.nextDouble() * 0.4D - 0.2D);
 				double y = (double) pos.getY() + 0.5D;
 				double z = (double) pos.getZ() + 0.5D + (random.nextDouble() * 0.4D - 0.2D);
 				double motionY = random.nextBoolean() ? 0.015D : 0.005D;
-				level.addParticle(ModParticleTypes.STEAM.get(), x, y, z, 0.0D, motionY, 0.0D);
+				FarmersDelightParticleUtils.send(level, ModParticleTypes.STEAM.get(), x, y, z, 0.0D, motionY, 0.0D);
 			}
 		}
 

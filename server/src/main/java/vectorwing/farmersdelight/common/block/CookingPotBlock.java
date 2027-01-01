@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -33,6 +34,8 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 import vectorwing.farmersdelight.common.block.entity.CookingPotBlockEntity;
+import vectorwing.farmersdelight.common.block.entity.container.CookingPotVanillaMenuProvider;
+import vectorwing.farmersdelight.common.utility.FarmerDelightCompatibility;
 import vectorwing.farmersdelight.common.block.state.CookingPotSupport;
 import vectorwing.farmersdelight.common.registry.ModBlockEntityTypes;
 import vectorwing.farmersdelight.common.registry.ModSounds;
@@ -71,6 +74,9 @@ public class CookingPotBlock extends BaseEntityBlock implements SimpleWaterlogge
                         player.drop(servingStack, false, Prediction.SERVER_ONLY);
                     }
                     level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
+                } else if (player instanceof ServerPlayer serverPlayer
+                        && FarmerDelightCompatibility.needsVanillaCookingPotMenu(serverPlayer)) {
+                    serverPlayer.openMenu(new CookingPotVanillaMenuProvider(cookingPotEntity));
                 } else {
                     player.openMenu(cookingPotEntity);
                 }

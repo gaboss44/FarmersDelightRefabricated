@@ -133,7 +133,6 @@ public final class PolymerContentRegistry {
     public static void registerSound(SoundEvent sound, String name) {
         PolymerSyncedObject.setSyncedObject(BuiltInRegistries.SOUND_EVENT, sound, (original, context) ->
                 ClientVisualProfileProvider.getVisualProfile(context) == vectorwing.farmersdelight.compat.protocol.VisualProfile.NATIVE
-                        || ClientVisualProfileProvider.usesPolymerPack(context)
                         ? original : VanillaSoundFallbacks.get(name));
     }
 

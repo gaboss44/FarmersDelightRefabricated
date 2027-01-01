@@ -53,7 +53,6 @@ repositories {
         name = "BlameJared"
         url = "https://maven.blamejared.com/"
     }
-    maven { url "https://maven.ryanliptak.com/" } // AppleSkin
     maven { url = "https://maven.parchmentmc.org" } // Parchment
     maven { url = "https://maven.fabricmc.net/" } // FAPI, Loader
     maven { url = "https://maven.nucleoid.xyz" } // Polymer and FactoryTools

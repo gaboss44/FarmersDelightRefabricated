@@ -52,7 +52,7 @@
     "fabricloader": ">=0.19.5",
     "fabric-api": "*",
     "minecraft": "${minecraft_required}",
-    "farmersdelight_client_compat": "*"
+    "farmersdelight_compat_protocol": "*"
   },
   "conflicts": {
     "rrv": "<8.0.0"

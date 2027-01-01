@@ -139,10 +139,24 @@ public class RegUtils {
         return () -> registered;
     }
 
-    public static <B extends MobEffect> Supplier<B> regEffect(String name, Supplier<B> supplier) {
+    public static <B extends MobEffect> Supplier<B> regEffect(
+            String name, Supplier<B> supplier, MobEffect vanillaEquivalent) {
         Supplier<B> result = register(name, supplier, BuiltInRegistries.MOB_EFFECT);
-        if (polymerAvailable()) PolymerContentRegistry.registerEffect(result.get());
+        if (polymerAvailable()) PolymerContentRegistry.registerEffect(result.get(), vanillaEquivalent);
         return result;
+    }
+
+    /**
+     * Polymer requires a deliberate vanilla status-effect equivalent. Keep the
+     * old overload for non-Polymer installations, but fail early rather than
+     * silently sending a custom effect to a client that cannot decode it.
+     */
+    @Deprecated
+    public static <B extends MobEffect> Supplier<B> regEffect(String name, Supplier<B> supplier) {
+        if (polymerAvailable()) {
+            throw new IllegalStateException("A vanilla status-effect equivalent is required for farmersdelight:" + name);
+        }
+        return register(name, supplier, BuiltInRegistries.MOB_EFFECT);
     }
 
     public static <B extends LootItemFunction> Supplier<MapCodec<B>> regLootFunc(Identifier name, MapCodec<B> value) {

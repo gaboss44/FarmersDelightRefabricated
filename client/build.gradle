@@ -12,6 +12,7 @@ base {
 
 repositories {
     maven { url = "https://maven.fabricmc.net/" }
+    maven { name = "Modrinth"; url = "https://api.modrinth.com/maven" }
     mavenCentral()
 }
 
@@ -20,8 +21,12 @@ dependencies {
     implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 
-    // The standalone companion carries protocol; the integrated FD jar carries
-    // this companion, which in turn carries protocol as a nested mod.
+    // Compile against the unmodified Farmer's Delight API without bundling or replacing it.
+    modCompileOnly("maven.modrinth:7vxePowz:${farmers_delight_original_modrinth_version}") {
+        transitive = false
+    }
+
+    // The companion and the integrated FD replacement both carry the shared protocol.
     api project(":protocol")
     include project(":protocol")
 }

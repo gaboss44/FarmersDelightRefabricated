@@ -28,6 +28,8 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import vectorwing.farmersdelight.FarmersDelight;
 import net.fabricmc.loader.api.FabricLoader;
 import vectorwing.farmersdelight.compat.polymer.PolymerContentRegistry;
+import vectorwing.farmersdelight.compat.polymer.PolymerDataComponentType;
+import vectorwing.farmersdelight.compat.polymer.ClientVisualProfileProvider;
 import eu.pb4.polymer.core.api.utils.PolymerSyncedObject;
 
 import java.util.function.Consumer;
@@ -105,26 +107,36 @@ public class RegUtils {
         return result;
     }
 
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public static <B extends DataComponentType<?>> Supplier<B> regComponent(String name, Supplier<B> supplier) {
-        Supplier<B> result = register(name, supplier, BuiltInRegistries.DATA_COMPONENT_TYPE);
-        if (polymerAvailable()) PolymerContentRegistry.registerComponent(result.get());
-        return result;
+        DataComponentType<?> component = supplier.get();
+        if (polymerAvailable()) component = new PolymerDataComponentType(component);
+        B registered = (B) Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+                FarmersDelight.id(name), (DataComponentType) component);
+        if (polymerAvailable()) PolymerContentRegistry.registerComponent(registered);
+        return () -> registered;
     }
 
     public static <A> Supplier<DataComponentType<A>> regComponent(String name, Consumer<DataComponentType.Builder<A>> stuff) {
         DataComponentType.Builder<A> builder = DataComponentType.builder();
         stuff.accept(builder);
-        Supplier<DataComponentType<A>> result = register(name, builder::build, BuiltInRegistries.DATA_COMPONENT_TYPE);
-        if (polymerAvailable()) PolymerContentRegistry.registerComponent(result.get());
-        return result;
+        DataComponentType<A> component = builder.build();
+        if (polymerAvailable()) component = new PolymerDataComponentType<>(component);
+        DataComponentType<A> registered = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+                FarmersDelight.id(name), component);
+        if (polymerAvailable()) PolymerContentRegistry.registerComponent(registered);
+        return () -> registered;
     }
 
     public static <A> Supplier<DataComponentType<A>> regEnchComponent(String name, Consumer<DataComponentType.Builder<A>> stuff) {
         DataComponentType.Builder<A> builder = DataComponentType.builder();
         stuff.accept(builder);
-        Supplier<DataComponentType<A>> result = register(name, builder::build, BuiltInRegistries.ENCHANTMENT_EFFECT_COMPONENT_TYPE);
-        if (polymerAvailable()) PolymerContentRegistry.registerEnchantmentComponent(result.get());
-        return result;
+        DataComponentType<A> component = builder.build();
+        if (polymerAvailable()) component = new PolymerDataComponentType<>(component);
+        DataComponentType<A> registered = Registry.register(BuiltInRegistries.ENCHANTMENT_EFFECT_COMPONENT_TYPE,
+                FarmersDelight.id(name), component);
+        if (polymerAvailable()) PolymerContentRegistry.registerEnchantmentComponent(registered);
+        return () -> registered;
     }
 
     public static <B extends MobEffect> Supplier<B> regEffect(String name, Supplier<B> supplier) {
@@ -164,7 +176,8 @@ public class RegUtils {
     public static <B extends RecipeBookCategory> Supplier<B> regRecipeBookCategory(String name, Supplier<B> supplier) {
         Supplier<B> result = register(name, supplier, BuiltInRegistries.RECIPE_BOOK_CATEGORY);
         if (polymerAvailable()) PolymerSyncedObject.setSyncedObject(BuiltInRegistries.RECIPE_BOOK_CATEGORY, result.get(),
-                (original, context) -> net.minecraft.world.item.crafting.RecipeBookCategories.CAMPFIRE);
+                (original, context) -> ClientVisualProfileProvider.getVisualProfile(context) == vectorwing.farmersdelight.compat.protocol.VisualProfile.NATIVE
+                        ? original : net.minecraft.world.item.crafting.RecipeBookCategories.CAMPFIRE);
         return result;
     }
 
@@ -177,7 +190,8 @@ public class RegUtils {
     public static <B extends RecipeDisplay.Type<?>> Supplier<B> regRecipeDisplay(String name, Supplier<B> supplier) {
         Supplier<B> result = register(name, supplier, BuiltInRegistries.RECIPE_DISPLAY);
         if (polymerAvailable()) PolymerSyncedObject.setSyncedObject(BuiltInRegistries.RECIPE_DISPLAY, result.get(),
-                (original, context) -> null);
+                (original, context) -> ClientVisualProfileProvider.getVisualProfile(context) == vectorwing.farmersdelight.compat.protocol.VisualProfile.NATIVE
+                        ? original : null);
         return result;
     }
 }

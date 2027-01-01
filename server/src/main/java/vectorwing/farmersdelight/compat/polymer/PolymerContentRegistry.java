@@ -137,8 +137,10 @@ public final class PolymerContentRegistry {
                         ? original : VanillaSoundFallbacks.get(name));
     }
 
-    public static void registerEffect(MobEffect effect) {
-        PolymerSyncedObject.setSyncedObject(BuiltInRegistries.MOB_EFFECT, effect, (original, context) -> null);
+    public static void registerEffect(MobEffect effect, MobEffect vanillaEquivalent) {
+        PolymerSyncedObject.setSyncedObject(BuiltInRegistries.MOB_EFFECT, effect, (original, context) ->
+                ClientVisualProfileProvider.getVisualProfile(context) == vectorwing.farmersdelight.compat.protocol.VisualProfile.NATIVE
+                        ? original : vanillaEquivalent);
     }
 
     public static void registerComponent(DataComponentType<?> component) {
@@ -158,6 +160,8 @@ public final class PolymerContentRegistry {
     }
 
     public static void registerRecipeDisplay(RecipeDisplay.Type<?> type) {
-        PolymerSyncedObject.setSyncedObject(BuiltInRegistries.RECIPE_DISPLAY, type, (original, context) -> null);
+        PolymerSyncedObject.setSyncedObject(BuiltInRegistries.RECIPE_DISPLAY, type, (original, context) ->
+                ClientVisualProfileProvider.getVisualProfile(context) == vectorwing.farmersdelight.compat.protocol.VisualProfile.NATIVE
+                        ? original : null);
     }
 }

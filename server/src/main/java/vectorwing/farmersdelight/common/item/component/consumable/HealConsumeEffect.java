@@ -9,10 +9,13 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.consume_effects.ConsumeEffect;
+import eu.pb4.polymer.core.api.other.PolymerConsumeEffect;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import vectorwing.farmersdelight.compat.polymer.ClientVisualProfileProvider;
 import net.minecraft.world.level.Level;
 import vectorwing.farmersdelight.common.registry.ModConsumeEffectTypes;
 
-public record HealConsumeEffect(float amount) implements ConsumeEffect {
+public record HealConsumeEffect(float amount) implements ConsumeEffect, PolymerConsumeEffect {
 	public static final MapCodec<HealConsumeEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 			Codec.FLOAT.fieldOf("amount").forGetter(HealConsumeEffect::amount)
 			).apply(instance, HealConsumeEffect::new));
@@ -31,4 +34,9 @@ public record HealConsumeEffect(float amount) implements ConsumeEffect {
 		entity.heal(amount);
 		return true;
 	}
+    @Override
+    public boolean canSyncRawToClient(PacketContext context) {
+        return ClientVisualProfileProvider.hasNativeItemCompatibility(context);
+    }
+
 }

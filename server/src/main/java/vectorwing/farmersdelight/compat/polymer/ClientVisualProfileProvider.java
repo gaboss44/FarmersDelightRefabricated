@@ -20,7 +20,7 @@ import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import vectorwing.farmersdelight.FarmersDelight;
-import vectorwing.farmersdelight.compat.protocol.ClientCapabilitiesInitializer;
+import vectorwing.farmersdelight.compat.protocol.ProtocolPayloadTypes;
 import vectorwing.farmersdelight.compat.protocol.ClientCapabilitiesPayload;
 import vectorwing.farmersdelight.compat.protocol.ClientCapabilitiesRequestPayload;
 import vectorwing.farmersdelight.compat.protocol.RegistryLayoutFingerprint;
@@ -60,7 +60,7 @@ public final class ClientVisualProfileProvider {
             return;
         }
 
-        ClientCapabilitiesInitializer.registerPayloadTypes();
+        ProtocolPayloadTypes.register();
         ServerConfigurationNetworking.registerGlobalReceiver(
                 ClientCapabilitiesPayload.TYPE, ClientVisualProfileProvider::onCapabilities
         );

@@ -5,11 +5,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
-/**
- * Registry-layout report sent by an FD-aware client during CONFIGURATION.
- * It deliberately carries only bounded strings; the server never accepts
- * registry identifiers or arbitrary client-provided actions from this payload.
- */
+/** Bounded CONFIGURATION-phase report of FD and auxiliary registry layouts. */
 public record ClientCapabilitiesPayload(
         int protocolVersion,
         String farmersDelightVersion,
@@ -18,9 +14,10 @@ public record ClientCapabilitiesPayload(
         String dataComponentRegistryFingerprint,
         String blockEntityTypeRegistryFingerprint,
         String entityTypeRegistryFingerprint,
-        String particleRegistryFingerprint
+        String particleRegistryFingerprint,
+        String auxiliaryRegistryFingerprint
 ) implements CustomPacketPayload {
-    public static final int PROTOCOL_VERSION = 1;
+    public static final int PROTOCOL_VERSION = 2;
     public static final Type<ClientCapabilitiesPayload> TYPE = new Type<>(
             Identifier.fromNamespaceAndPath("farmersdelight_compat_protocol", "client_capabilities")
     );
@@ -36,17 +33,25 @@ public record ClientCapabilitiesPayload(
                         buffer.writeUtf(payload.blockEntityTypeRegistryFingerprint(), 64);
                         buffer.writeUtf(payload.entityTypeRegistryFingerprint(), 64);
                         buffer.writeUtf(payload.particleRegistryFingerprint(), 64);
+                        if (payload.protocolVersion() >= 2) {
+                            buffer.writeUtf(payload.auxiliaryRegistryFingerprint(), 64);
+                        }
                     },
-                    buffer -> new ClientCapabilitiesPayload(
-                            buffer.readVarInt(),
-                            buffer.readUtf(64),
-                            buffer.readUtf(64),
-                            buffer.readUtf(64),
-                            buffer.readUtf(64),
-                            buffer.readUtf(64),
-                            buffer.readUtf(64),
-                            buffer.readUtf(64)
-                    )
+                    buffer -> {
+                        int version = buffer.readVarInt();
+                        String fdVersion = buffer.readUtf(64);
+                        String blocks = buffer.readUtf(64);
+                        String items = buffer.readUtf(64);
+                        String components = buffer.readUtf(64);
+                        String blockEntities = buffer.readUtf(64);
+                        String entities = buffer.readUtf(64);
+                        String particles = buffer.readUtf(64);
+                        String auxiliary = version >= 2 ? buffer.readUtf(64) : "";
+                        return new ClientCapabilitiesPayload(
+                                version, fdVersion, blocks, items, components,
+                                blockEntities, entities, particles, auxiliary
+                        );
+                    }
             );
 
     @Override

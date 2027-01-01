@@ -1,0 +1,12 @@
+{
+  "minVersion": "0.8",
+  "required": true,
+  "package": "vectorwing.farmersdelight.compat.protocol.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "MappedRegistryClientLayoutMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

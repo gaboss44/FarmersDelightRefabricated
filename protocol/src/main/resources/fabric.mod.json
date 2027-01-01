@@ -9,5 +9,8 @@
     "fabricloader": ">=0.20.1",
     "fabric-api": "*",
     "minecraft": "~26.4"
-  }
+  },
+  "mixins": [
+    "farmersdelight-compat-protocol.mixins.json"
+  ]
 }

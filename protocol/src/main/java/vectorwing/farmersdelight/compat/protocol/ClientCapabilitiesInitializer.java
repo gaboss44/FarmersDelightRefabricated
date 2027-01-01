@@ -2,7 +2,6 @@ package vectorwing.farmersdelight.compat.protocol;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,7 +13,6 @@ import org.slf4j.LoggerFactory;
  */
 public final class ClientCapabilitiesInitializer {
     private static final Logger LOGGER = LoggerFactory.getLogger("farmersdelight-compat-protocol");
-    private static boolean payloadTypesRegistered;
     private static boolean clientReceiverRegistered;
     private static ClientCapabilitiesPayload cachedCapabilities;
 
@@ -26,7 +24,7 @@ public final class ClientCapabilitiesInitializer {
             return;
         }
 
-        registerPayloadTypes();
+        ProtocolPayloadTypes.register();
         if (clientReceiverRegistered) {
             return;
         }
@@ -43,19 +41,6 @@ public final class ClientCapabilitiesInitializer {
                 }
         );
         clientReceiverRegistered = true;
-    }
-
-    public static synchronized void registerPayloadTypes() {
-        if (payloadTypesRegistered) {
-            return;
-        }
-        PayloadTypeRegistry.serverboundConfiguration().register(
-                ClientCapabilitiesPayload.TYPE, ClientCapabilitiesPayload.CODEC
-        );
-        PayloadTypeRegistry.clientboundConfiguration().register(
-                ClientCapabilitiesRequestPayload.TYPE, ClientCapabilitiesRequestPayload.CODEC
-        );
-        payloadTypesRegistered = true;
     }
 
     private static synchronized ClientCapabilitiesPayload capabilities() {

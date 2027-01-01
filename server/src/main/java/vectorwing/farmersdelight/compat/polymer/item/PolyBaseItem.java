@@ -19,6 +19,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.consume_effects.ConsumeEffect;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.BlockHitResult;
@@ -117,8 +118,11 @@ public record PolyBaseItem(Item item) implements PolymerItem {
         // start/finish-consumption behavior. Never replace them with carrier food.
         FoodProperties food = source.get(DataComponents.FOOD);
         if (food != null) output.set(DataComponents.FOOD, food);
+        else output.remove(DataComponents.FOOD);
+
         Consumable consumable = source.get(DataComponents.CONSUMABLE);
-        if (consumable != null) output.set(DataComponents.CONSUMABLE, consumable);
+        if (consumable != null) output.set(DataComponents.CONSUMABLE, vanillaConsumable(consumable));
+        else output.remove(DataComponents.CONSUMABLE);
 
         // Placeable pies/feasts use the cake BlockItem analogue, not an edible
         // held stack. Their server item remains the original FD BlockItem.
@@ -147,6 +151,27 @@ public record PolyBaseItem(Item item) implements PolymerItem {
                     tag -> tag.putString(PROXY_MARKER, originalId.toString()));
         }
         return output;
+    }
+
+    /**
+     * Vanilla clients do not have Farmer's Delight's custom ConsumeEffect.Type
+     * entries. Preserve consumption timing and the vanilla effect subset;
+     * the server still applies all original effects from the authoritative stack.
+     */
+    private static Consumable vanillaConsumable(Consumable source) {
+        var vanillaEffects = source.onConsumeEffects().stream()
+                .filter(effect -> {
+                    Identifier effectId = BuiltInRegistries.CONSUME_EFFECT_TYPE.getKey(effect.getType());
+                    return effectId != null && "minecraft".equals(effectId.getNamespace());
+                })
+                .toList();
+        return new Consumable(
+                source.consumeSeconds(),
+                source.animation(),
+                source.sound(),
+                source.hasConsumeParticles(),
+                vanillaEffects
+        );
     }
 
     private static <T> void copyIfPresent(ItemStack source, ItemStack target,

@@ -3,6 +3,8 @@ package vectorwing.farmersdelight.compat.protocol;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
@@ -11,16 +13,15 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 
 /**
- * Fingerprints the registry entries that are referenced by numeric IDs in
- * packets sent to a modded client. IDs are included, not just registry keys,
- * so another mod inserting entries before FD is detected as a layout mismatch.
+ * Fingerprints IDs referenced by network packets, including the global block
+ * state map and FD registries used for menus, recipes, sounds and consume effects.
  */
 public final class RegistryLayoutFingerprint {
     private RegistryLayoutFingerprint() {
     }
 
     public static String blocks() {
-        return calculate(BuiltInRegistries.BLOCK, "farmersdelight");
+        return combine(calculate(BuiltInRegistries.BLOCK, "farmersdelight"), blockStates());
     }
 
     public static String items() {
@@ -41,6 +42,54 @@ public final class RegistryLayoutFingerprint {
 
     public static String particles() {
         return calculate(BuiltInRegistries.PARTICLE_TYPE, "farmersdelight");
+    }
+
+    public static String auxiliary() {
+        return combine(
+                calculate(BuiltInRegistries.SOUND_EVENT, "farmersdelight"),
+                calculate(BuiltInRegistries.MOB_EFFECT, "farmersdelight"),
+                calculate(BuiltInRegistries.CONSUME_EFFECT_TYPE, "farmersdelight"),
+                calculate(BuiltInRegistries.ENCHANTMENT_EFFECT_COMPONENT_TYPE, "farmersdelight"),
+                calculate(BuiltInRegistries.MENU, "farmersdelight"),
+                calculate(BuiltInRegistries.RECIPE_SERIALIZER, "farmersdelight"),
+                calculate(BuiltInRegistries.RECIPE_TYPE, "farmersdelight"),
+                calculate(BuiltInRegistries.RECIPE_DISPLAY, "farmersdelight"),
+                calculate(BuiltInRegistries.RECIPE_BOOK_CATEGORY, "farmersdelight"),
+                calculate(BuiltInRegistries.CREATIVE_MODE_TAB, "farmersdelight"),
+                calculate(BuiltInRegistries.FEATURE_TYPE, "farmersdelight"),
+                calculate(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE, "farmersdelight"),
+                calculate(BuiltInRegistries.LOOT_FUNCTION_TYPE, "farmersdelight"),
+                calculate(BuiltInRegistries.LOOT_CONDITION_TYPE, "farmersdelight"),
+                calculate(BuiltInRegistries.TRIGGER_TYPES, "farmersdelight")
+        );
+    }
+
+    private static String blockStates() {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            append(digest, "minecraft:block_state");
+            int count = 0;
+
+            for (BlockState state : Block.BLOCK_STATE_REGISTRY) {
+                Identifier blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+                if (matches(blockId, "farmersdelight")) {
+                    count++;
+                }
+            }
+            append(digest, Integer.toString(count));
+
+            for (BlockState state : Block.BLOCK_STATE_REGISTRY) {
+                Identifier blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+                if (matches(blockId, "farmersdelight")) {
+                    append(digest, blockId.toString());
+                    append(digest, Integer.toString(Block.BLOCK_STATE_REGISTRY.getId(state)));
+                    append(digest, state.toString());
+                }
+            }
+            return HexFormat.of().formatHex(digest.digest());
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException("SHA-256 is required by the Java runtime", exception);
+        }
     }
 
     private static <T> String calculate(Registry<T> registry, String... namespaces) {
@@ -69,7 +118,7 @@ public final class RegistryLayoutFingerprint {
         }
     }
 
-    private static boolean matches(Identifier id, String[] namespaces) {
+    private static boolean matches(Identifier id, String... namespaces) {
         if (id == null) {
             return false;
         }
@@ -79,6 +128,19 @@ public final class RegistryLayoutFingerprint {
             }
         }
         return false;
+    }
+
+    private static String combine(String... values) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            for (int index = 0; index < values.length; index++) {
+                append(digest, Integer.toString(index));
+                append(digest, values[index]);
+            }
+            return HexFormat.of().formatHex(digest.digest());
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException("SHA-256 is required by the Java runtime", exception);
+        }
     }
 
     private static void append(MessageDigest digest, String value) {

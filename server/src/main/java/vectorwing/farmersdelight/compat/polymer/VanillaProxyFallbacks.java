@@ -64,7 +64,7 @@ public final class VanillaProxyFallbacks {
             Map.entry("cabbage_crate", Blocks.OAK_PLANKS),
             Map.entry("tomato_crate", Blocks.OAK_PLANKS),
             Map.entry("onion_crate", Blocks.OAK_PLANKS),
-            Map.entry("rice_bag", Blocks.WHITE_WOOL),
+            Map.entry("rice_bag", Blocks.WOOL.white()),
             Map.entry("rice", Blocks.KELP),
             Map.entry("rice_panicles", Blocks.WHEAT),
             Map.entry("rice_crop", Blocks.KELP),
@@ -100,6 +100,7 @@ public final class VanillaProxyFallbacks {
             Map.entry("melon_juice", Items.HONEY_BOTTLE),
             Map.entry("straw", Items.WHEAT),
             Map.entry("rice_panicle", Items.WHEAT),
+            Map.entry("dog_food", Items.BONE),
             Map.entry("canvas", Items.PAPER),
             Map.entry("tree_bark", Items.PAPER),
             Map.entry("earthworm", Items.WHEAT_SEEDS),
@@ -211,7 +212,7 @@ public final class VanillaProxyFallbacks {
             if (targetProperty != null && targetProperty.getValueClass().equals(sourceProperty.getValueClass())) {
                 Object value = sourceState.getValue(sourceProperty);
                 if (targetProperty.getPossibleValues().contains(value)) {
-                    carrier = carrier.setValue(targetProperty, value);
+                    carrier = carrier.setValue(targetProperty, (Comparable) value);
                 }
             }
         }

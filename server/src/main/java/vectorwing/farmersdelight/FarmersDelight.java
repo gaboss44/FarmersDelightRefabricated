@@ -29,6 +29,7 @@ import vectorwing.farmersdelight.refabricated.CompostableHelper;
 import vectorwing.farmersdelight.refabricated.LootModificationEvents;
 import vectorwing.farmersdelight.compat.polymer.ClientVisualProfileProvider;
 import vectorwing.farmersdelight.compat.polymer.PolymerContentRegistry;
+import vectorwing.farmersdelight.compat.protocol.ClientCapabilitiesInitializer;
 
 public class FarmersDelight implements ModInitializer
 {
@@ -49,6 +50,7 @@ public class FarmersDelight implements ModInitializer
 
 	@Override
 	public void onInitialize() {
+        ClientCapabilitiesInitializer.registerPayloadTypes();
         if (hasPolymerSupport()) PolymerContentRegistry.initializeResources();
 		Configuration.touch();
 

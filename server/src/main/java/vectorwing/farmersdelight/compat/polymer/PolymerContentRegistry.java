@@ -91,7 +91,7 @@ public final class PolymerContentRegistry {
 
         @SuppressWarnings("unchecked")
         EntityType<RottenTomatoEntity> tomatoType = (EntityType<RottenTomatoEntity>) (EntityType<?>) type;
-        PolymerEntityUtils.registerOverlay(tomatoType, entity -> new PolymerEntity() {
+        PolymerEntityUtils.registerOverlay(tomatoType, (RottenTomatoEntity entity) -> new PolymerEntity() {
             @Override
             public EntityType<?> getPolymerEntityType(PacketContext context) {
                 return ClientVisualProfileProvider.hasNativeEntityCompatibility(context)

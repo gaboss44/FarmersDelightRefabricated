@@ -26,6 +26,7 @@ import org.jspecify.annotations.Nullable;
 import vectorwing.farmersdelight.common.Configuration;
 import vectorwing.farmersdelight.common.registry.ModItems;
 import vectorwing.farmersdelight.common.registry.ModParticleTypes;
+import vectorwing.farmersdelight.common.block.entity.FarmersDelightParticleUtils;
 import vectorwing.farmersdelight.common.tag.ModTags;
 import vectorwing.farmersdelight.common.utility.MathUtils;
 import vectorwing.farmersdelight.common.utility.TextUtils;
@@ -71,7 +72,7 @@ public class DogFoodItem extends ConsumableItem
 						double xSpeed = MathUtils.RAND.nextGaussian() * 0.02D;
 						double ySpeed = MathUtils.RAND.nextGaussian() * 0.02D;
 						double zSpeed = MathUtils.RAND.nextGaussian() * 0.02D;
-						entity.level().addParticle(ModParticleTypes.STAR.get(), entity.getRandomX(1.0D), entity.getRandomY() + 0.5D, entity.getRandomZ(1.0D), xSpeed, ySpeed, zSpeed);
+						FarmersDelightParticleUtils.send(entity.level(), ModParticleTypes.STAR.get(), entity.getRandomX(1.0D), entity.getRandomY() + 0.5D, entity.getRandomZ(1.0D), xSpeed, ySpeed, zSpeed);
 					}
 
 					if (itemStack.getCraftingRemainder() != null && !player.isCreative()) {

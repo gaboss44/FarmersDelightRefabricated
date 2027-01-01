@@ -5,11 +5,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 
 /** Broadcasts server-side block-entity particles while keeping client prediction local. */
-final class FarmersDelightParticleUtils {
+public final class FarmersDelightParticleUtils {
     private FarmersDelightParticleUtils() {
     }
 
-    static void send(Level level, ParticleOptions particle,
+    public static void send(Level level, ParticleOptions particle,
                      double x, double y, double z,
                      double velocityX, double velocityY, double velocityZ) {
         if (level instanceof ServerLevel serverLevel) {

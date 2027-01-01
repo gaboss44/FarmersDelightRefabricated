@@ -22,6 +22,10 @@ public class FarmersDelightMixinPlugin implements IMixinConfigPlugin {
 
 	@Override
 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+		if (mixinClassName.endsWith("FarmersDelightRegistrySyncMixin")) {
+			return FabricLoader.getInstance().isModLoaded("polymer-core")
+					&& FabricLoader.getInstance().isModLoaded("polymer-common");
+		}
 		return true;
 	}
 

@@ -1,6 +1,7 @@
 package vectorwing.farmersdelight;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization;
@@ -26,6 +27,7 @@ import vectorwing.farmersdelight.common.world.VillageStructures;
 import vectorwing.farmersdelight.refabricated.CanItemPerformAbility;
 import vectorwing.farmersdelight.refabricated.CompostableHelper;
 import vectorwing.farmersdelight.refabricated.LootModificationEvents;
+import vectorwing.farmersdelight.compat.polymer.ClientVisualProfileProvider;
 
 public class FarmersDelight implements ModInitializer
 {
@@ -81,6 +83,12 @@ public class FarmersDelight implements ModInitializer
 		ModRecipeBookCategories.touch();
 
 		CompostableHelper.apply();
+
+		// Polymer is optional for the client distribution but enables vanilla-player compatibility on servers.
+		if (FabricLoader.getInstance().isModLoaded("polymer-core")
+				&& FabricLoader.getInstance().isModLoaded("polymer-resource-pack")) {
+			ClientVisualProfileProvider.register();
+		}
 
 		ServerPlayerEvents.JOIN.register(serverPlayer ->
 				ServerPlayNetworking.send(serverPlayer, new SendNaturalRegenerationValuePayload(serverPlayer.level().getGameRules().get(GameRules.NATURAL_HEALTH_REGENERATION))));

@@ -18,12 +18,14 @@ import vectorwing.farmersdelight.common.item.SkilletItem;
 import vectorwing.farmersdelight.common.network.ModNetworking;
 import vectorwing.farmersdelight.common.network.payload.FlipSkilletPayload;
 import vectorwing.farmersdelight.common.registry.ModDataComponents;
+import vectorwing.farmersdelight.compat.protocol.ClientCapabilitiesInitializer;
 
 public class FarmersDelightClient implements ClientModInitializer {
     public static boolean naturalRegenerationEnabled = false;
 
     @Override
     public void onInitializeClient() {
+        ClientCapabilitiesInitializer.register();
         ItemTooltipCallback.EVENT.register(TooltipEvents::addTooltipToVanillaSoups);
         ClientTooltipComponentCallback.EVENT.register(ClientSetupEvents::registerCustomTooltipRenderers);
         ClientSetupEvents.onRegisterRenderers();

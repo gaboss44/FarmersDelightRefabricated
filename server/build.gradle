@@ -98,9 +98,9 @@ dependencies {
 
     implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 
-    // The integrated FD artifact carries the client companion as a nested mod.
-    implementation project(":client")
-    include project(":client")
+    // Shared configuration-phase capability protocol; the server remains an independent FD replacement.
+    implementation project(":protocol")
+    include project(":protocol")
 
     //config stuff. optional
     compileOnly("me.shedaniel.cloth:cloth-config-neoforge:${cloth_version}")

@@ -24,7 +24,7 @@ dependencies {
     // companion. Client code is restricted to the original FD public API surface.
     // Expose only the compiled FD server classes as the compile-time API surface.
     // Do not inherit the server module's Polymer/runtime dependency graph into the client.
-    compileOnly files(project(":server").layout.buildDirectory.dir("classes/java/main"))
+    compileOnly files(rootProject.project(":server").layout.buildDirectory.dir("classes/java/main"))
     tasks.named("compileJava").configure {
         dependsOn(":server:classes")
     }

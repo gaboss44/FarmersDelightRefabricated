@@ -98,9 +98,6 @@ dependencies {
 
     implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 
-    // Polymer 0.19.1 is the 26.4.1-compatible API line used by the adaptive
-    // client-profile implementation. These remain external runtime dependencies:
-    // the integrated FD jar does not shade or duplicate Polymer itself.
     // Polymer is distributed as nested Fabric mods inside the integrated FD jar.
     // Keep implementation for compilation/runtime resolution and include each module
     // so the server no longer needs a separate FD Polymer Patch installation.

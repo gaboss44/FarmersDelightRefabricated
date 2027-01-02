@@ -60,13 +60,4 @@
   "custom": {
     "launchpad:compatible": true
   },
-  "suggests": {
-    "polymer-core": "*",
-    "polymer-blocks": "*",
-    "polymer-resource-pack": "*",
-    "polymer-resource-pack-extras": "*",
-    "polymer-autohost": "*",
-    "polymer-virtual-entity": "*",
-    "factorytools": "*"
-  }
 }
